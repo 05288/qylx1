@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自制校园展示页 · 非官方</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            width:100vw;height:100vh;overflow:hidden;
+            font-family:"微软雅黑",sans-serif;
+            color:#fff;
+            background:#050816;
+        }
+        .safe-notice{
+            position:fixed;
+            top:0;
+            width:100%;
+            background:rgba(255,60,60,0.2);
+            text-align:center;
+            font-size:12px;
+            line-height:22px;
+            z-index:99999;
+        }
+        #particlesHome{
+            position:fixed;top:0;left:0;
+            width:100%;height:100%;
+            z-index:-2;
+        }
+        #particlesSci{
+            position:fixed;top:0;left:0;
+            width:100%;height:100%;
+            z-index:-1;
+            opacity:0;
+            transition:opacity 0.6s ease;
+        }
+        .page{
+            position:absolute;top:22px;left:0;
+            width:100vw;height:calc(100vh - 22px);
+            display:flex;flex-direction:column;
+            justify-content:center;align-items:center;
+            transition:opacity 0.5s ease;
+            padding:20px;
+        }
+        #homePage{opacity:1;pointer-events:auto;}
+        #menuPage,#netPage,#infoPage,#noticePage,#teacherPage,#friendPage,#loginPage,#loginSuccessPage,#wifiPage,#feePage,#repairPage,#jiaowuPage,#libPage,#cardPage,#houqinPage,#mapPage,#xuankePage,#examPage,#jobPage,#xinliPage,#mailPage,#teachPage,#shetuanPage,#xiaoliPage,#shiwuPage,#newsPage,#tousuPage,#userPage{
+            opacity:0;pointer-events:none;
+        }
+        .box{
+            background:rgba(255,255,255,0.08);
+            backdrop-filter:blur(12px);
+            padding:25px;border-radius:20px;
+            border:1px solid rgba(255,255,255,0.15);
+            text-align:center;
+            max-width:550px;width:100%;
+            max-height:85vh;
+            overflow-y:auto;
+        }
+        .title{
+            font-size:22px;margin-bottom:20px;font-weight:bold;
+        }
+        .btn{
+            padding:10px 20px;
+            font-size:14px;
+            background:#2e7d32;
+            color:#fff;
+            border:none;border-radius:25px;
+            cursor:pointer;
+            margin:5px;
+            transition:0.3s;
+        }
+        .btn:hover{background:#82c91e;transform:scale(1.05);}
+        .grid-2{
+            display:grid;
+            grid-template-columns:1fr 1fr;
+            gap:10px;margin:10px 0;
+        }
+        .grid-3{
+            display:grid;
+            grid-template-columns:1fr 1fr 1fr;
+            gap:10px;margin:10px 0;
+        }
+        .info-text{
+            font-size:14px;
+            line-height:1.7;
+            padding:12px;
+            background:rgba(255,255,255,0.05);
+            border-radius:10px;
+            margin:8px 0;
+            text-align:left;
+        }
+        .info-title{
+            font-size:16px;
+            color:#82c91e;
+            font-weight:bold;
+            text-align:left;
+            margin:12px 0 4px;
+        }
+        .notice-text{
+            font-size:15px;
+            line-height:1.7;
+            padding:15px;
+            background:rgba(255,255,255,0.05);
+            border-radius:10px;
+        }
+        .agree-mask{
+            position:fixed;
+            top:0;left:0;
+            width:100%;height:100%;
+            background:rgba(0,0,0,0.85);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            z-index:999;
+            padding:15px;
+        }
+        .agree-box{
+            background:rgba(25,30,45,0.98);
+            border:1px solid rgba(255,255,255,0.18);
+            border-radius:16px;
+            padding:25px;
+            max-width:420px;width:100%;
+        }
+        .agree-txt{
+            font-size:14px;
+            line-height:1.8;
+            text-align:left;
+            margin:15px 0;
+        }
+        .btn-group{display:flex;gap:10px;}
+        .btn-yes{background:#2e7d32;flex:1;}
+        .btn-no{background:#992b2b;flex:1;}
+
+        .publish-box{
+            background:rgba(255,255,255,0.05);
+            border-radius:12px;
+            padding:15px;
+            margin-bottom:15px;
+        }
+        textarea{
+            width:100%;
+            height:60px;
+            background:rgba(255,255,255,0.1);
+            border:none;
+            border-radius:8px;
+            color:#fff;
+            padding:10px;
+            resize:none;
+            margin-bottom:10px;
+        }
+        input[type="file"]{
+            color:#fff;
+            font-size:13px;
+        }
+        .friend-card{
+            background:rgba(255,255,255,0.05);
+            border-radius:12px;
+            padding:12px;
+            text-align:left;
+            margin:10px 0;
+        }
+        .friend-card img{
+            width:100%;
+            border-radius:8px;
+            margin:8px 0;
+        }
+        .card-btn{
+            display:inline-block;
+            padding:4px 10px;
+            background:rgba(46,125,50,0.6);
+            border-radius:6px;
+            font-size:13px;
+            margin-right:8px;
+            cursor:pointer;
+        }
+        .comment-item{
+            font-size:13px;
+            color:#ccc;
+            margin-top:6px;
+            padding-top:6px;
+            border-top:1px solid rgba(255,255,255,0.1);
+        }
+        .sim-input{
+            width:100%;
+            padding:10px;
+            margin:8px 0;
+            background:rgba(255,255,255,0.1);
+            border:1px solid rgba(255,255,255,0.2);
+            border-radius:8px;
+            color:#fff;
+        }
+        .sim-status{
+            font-size:14px;
+            color:#82c91e;
+            margin:10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="safe-notice">
+        ⚠️ 个人学习作品 · 非官方校园网 · 仅同学内部交流
+    </div>
+
+    <canvas id="particlesHome"></canvas>
+    <canvas id="particlesSci"></canvas>
+
+    <div id="homePage" class="page">
+        <div class="box">
+            <h2>欢迎来到校园服务平台</h2>
+            <p>自制炫酷模拟校园网 · 功能齐全</p>
+            <button class="btn" onclick="showPage('menuPage')">进入服务大厅</button>
+        </div>
+    </div>
+
+    <!-- 升级后的主菜单（20+个功能） -->
+    <div id="menuPage" class="page">
+        <div class="box">
+            <div class="title">🏫 校园服务大厅</div>
+            <div class="grid-3">
+                <button class="btn" onclick="showPage('netPage')">校园网服务</button>
+                <button class="btn" onclick="showPage('jiaowuPage')">教务系统</button>
+                <button class="btn" onclick="showPage('libPage')">图书馆</button>
+                <button class="btn" onclick="showPage('cardPage')">一卡通</button>
+                <button class="btn" onclick="showPage('houqinPage')">后勤服务</button>
+                <button class="btn" onclick="showPage('mapPage')">校园地图</button>
+                <button class="btn" onclick="showPage('xuankePage')">选课中心</button>
+                <button class="btn" onclick="showPage('examPage')">考试系统</button>
+                <button class="btn" onclick="showPage('jobPage')">就业服务</button>
+                <button class="btn" onclick="showPage('xinliPage')">心理健康</button>
+                <button class="btn" onclick="showPage('mailPage')">校园邮箱</button>
+                <button class="btn" onclick="showPage('teachPage')">网络教学</button>
+                <button class="btn" onclick="showPage('shetuanPage')">社团活动</button>
+                <button class="btn" onclick="showPage('xiaoliPage')">校历作息</button>
+                <button class="btn" onclick="showPage('shiwuPage')">失物招领</button>
+                <button class="btn" onclick="showPage('newsPage')">校园新闻</button>
+                <button class="btn" onclick="showPage('tousuPage')">投诉建议</button>
+                <button class="btn" onclick="showPage('userPage')">个人中心</button>
+            </div>
+            <div class="grid-2">
+                <button class="btn" onclick="showPage('infoPage')">校园情况</button>
+                <button class="btn" onclick="showPage('teacherPage')">师生服务</button>
+                <button class="btn" onclick="showPage('noticePage')">校园公告</button>
+                <button class="btn" onclick="showPage('friendPage')">校园朋友圈</button>
+            </div>
+            <button class="btn" onclick="showPage('homePage')">返回首页</button>
+        </div>
+    </div>
+
+    <!-- 1. 校园网服务中心 -->
+    <div id="netPage" class="page">
+        <div class="box">
+            <div class="title">📶 校园网服务中心</div>
+            <div class="grid-2">
+                <button class="btn" onclick="showPage('loginPage')">账号登录</button>
+                <button class="btn" onclick="showPage('wifiPage')">WiFi连接</button>
+                <button class="btn" onclick="showPage('feePage')">资费查询</button>
+                <button class="btn" onclick="showPage('repairPage')">故障报修</button>
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 校园网子页面（登录/资费/报修） -->
+    <div id="loginPage" class="page">
+        <div class="box">
+            <div class="title">🔐 校园网管理员登录</div>
+            <div class="info-text">
+                <div class="sim-status">访客模式 · 需授权登录</div>
+                <input type="text" id="userInp" class="sim-input" placeholder="请输入专属账号">
+                <input type="password" id="pwdInp" class="sim-input" placeholder="请输入专属密码">
+                <div class="grid-2">
+                    <button class="btn" onclick="checkAuth()">立即登录</button>
+                    <button class="btn" onclick="alert('权限限制，暂不支持找回')">忘记密码</button>
+                </div>
+            </div>
+            <div class="info-text">
+                <div class="info-title">🔒 私密权限说明</div>
+                此入口为私密管理页面<br>
+                仅指定账号密码可访问<br>
+                请勿外泄登录信息
+            </div>
+            <button class="btn" onclick="showPage('netPage')">返回上一级</button>
+        </div>
+    </div>
+    <div id="loginSuccessPage" class="page">
+        <div class="box">
+            <div class="title">✅ 管理员专属后台</div>
+            <div class="info-text">
+                <div class="sim-status">认证成功 · 私密权限已解锁</div>
+                <div style="margin:10px 0;text-align:left;">
+                    • 授权账号：私密管理员<br>
+                    • 访问密钥：已核验通过<br>
+                    • 访问时间：<span id="nowTime"></span><br>
+                    • 设备权限：本机专属
+                </div>
+            </div>
+            <div class="info-text">
+                <div class="info-title">✨ 专属提示</div>
+                该页面为你私人专属界面<br>
+                他人无密码无法进入<br>
+                属于私密模拟后台
+            </div>
+            <button class="btn" onclick="showPage('netPage')">返回</button>
+        </div>
+    </div>
+    <div id="wifiPage" class="page">
+        <div class="box">
+            <div class="title">📡 WiFi连接设置</div>
+            <div class="info-text">
+                <div class="sim-status">已检测到可用校园WiFi：</div>
+                <div style="margin:10px 0;text-align:left;">
+                    • SSID：SchoolWiFi-5G<br>
+                    • 信号强度：强<br>
+                    • 加密方式：WPA2-Enterprise<br>
+                    • 认证方式：账号密码认证
+                </div>
+                <button class="btn" onclick="alert('已成功连接！（模拟）')">连接WiFi</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">⚠️ 连接提示</div>
+                • 仅校园IP段设备可连接<br>
+                • 校外设备需使用VPN接入<br>
+                • 连接失败请检查账号状态
+            </div>
+            <button class="btn" onclick="showPage('netPage')">返回上一级</button>
+        </div>
+    </div>
+    <div id="feePage" class="page">
+        <div class="box">
+            <div class="title">💳 资费查询中心</div>
+            <div class="info-text">
+                <div class="sim-status">当前套餐：学生基础套餐</div>
+                <div style="margin:10px 0;text-align:left;">
+                    • 月流量：50GB<br>
+                    • 已使用：12.3GB<br>
+                    • 剩余：37.7GB<br>
+                    • 限速：未限速<br>
+                    • 到期时间：2026-12-31
+                </div>
+                <div class="grid-2">
+                    <button class="btn" onclick="alert('已刷新流量数据！（模拟）')">刷新数据</button>
+                    <button class="btn" onclick="alert('已提交套餐升级申请！（模拟）')">升级套餐</button>
+                </div>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📋 套餐说明</div>
+                • 超出流量将限速至1Mbps<br>
+                • 寒暑假流量自动翻倍<br>
+                • 套餐变更次月生效
+            </div>
+            <button class="btn" onclick="showPage('netPage')">返回上一级</button>
+        </div>
+    </div>
+    <div id="repairPage" class="page">
+        <div class="box">
+            <div class="title">🛠️ 网络故障报修</div>
+            <div class="info-text">
+                <div class="sim-status">当前报修状态：无</div>
+                <textarea class="sim-input" style="height:80px;" placeholder="请描述故障情况（如：无法连接、网速慢、断网等）"></textarea>
+                <button class="btn" onclick="alert('报修提交成功！工号：20260426001（模拟）')">提交报修</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📞 联系方式</div>
+                • 网管中心电话：0934-8211115<br>
+                • 工作时间：周一至周五 8:00-18:00<br>
+                • 紧急情况可联系值班老师
+            </div>
+            <button class="btn" onclick="showPage('netPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 2. 教务系统 -->
+    <div id="jiaowuPage" class="page">
+        <div class="box">
+            <div class="title">📚 教务管理系统</div>
+            <div class="grid-2">
+                <button class="btn" onclick="alert('课表加载中...（模拟）')">我的课表</button>
+                <button class="btn" onclick="alert('成绩查询中...（模拟）')">成绩查询</button>
+                <button class="btn" onclick="alert('已进入考试安排页面（模拟）')">考试安排</button>
+                <button class="btn" onclick="alert('已进入学分统计页面（模拟）')">学分统计</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📌 教务通知</div>
+                • 本学期课表已更新，请核对<br>
+                • 期末成绩将于2026-07-01开放查询<br>
+                • 挂科补考时间另行通知
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 3. 图书馆服务 -->
+    <div id="libPage" class="page">
+        <div class="box">
+            <div class="title">📖 图书馆服务中心</div>
+            <div class="grid-2">
+                <button class="btn" onclick="alert('已进入馆藏查询系统（模拟）')">馆藏查询</button>
+                <button class="btn" onclick="alert('座位预约中...（模拟）')">座位预约</button>
+                <button class="btn" onclick="alert('已查看我的借阅记录（模拟）')">我的借阅</button>
+                <button class="btn" onclick="alert('续借成功！（模拟）')">图书续借</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📌 图书馆公告</div>
+                • 开馆时间：周一至周日 8:00-22:00<br>
+                • 热门书籍《计算机基础》可预约<br>
+                • 逾期图书需缴纳滞纳金
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 4. 一卡通服务 -->
+    <div id="cardPage" class="page">
+        <div class="box">
+            <div class="title">💳 校园一卡通</div>
+            <div class="info-text">
+                <div class="sim-status">当前余额：¥128.50</div>
+                <div style="margin:10px 0;text-align:left;">
+                    • 今日消费：¥15.20<br>
+                    • 最近消费：食堂三楼 12:30 ¥12.50<br>
+                    • 挂失状态：正常<br>
+                    • 充值方式：支付宝/校园卡服务中心
+                </div>
+                <div class="grid-2">
+                    <button class="btn" onclick="alert('充值功能（模拟）')">在线充值</button>
+                    <button class="btn" onclick="alert('挂失申请提交成功（模拟）')">挂失/解挂</button>
+                </div>
+            </div>
+            <div class="info-text">
+                <div class="info-title">⚠️ 一卡通提示</div>
+                • 一卡通可用于食堂、超市、门禁<br>
+                • 余额低于10元请及时充值<br>
+                • 遗失请立即挂失，防止被盗刷
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 5. 后勤服务 -->
+    <div id="houqinPage" class="page">
+        <div class="box">
+            <div class="title">🏠 后勤服务中心</div>
+            <div class="grid-2">
+                <button class="btn" onclick="alert('报修提交成功（模拟）')">宿舍报修</button>
+                <button class="btn" onclick="alert('已查看食堂排队情况（模拟）')">食堂排队</button>
+                <button class="btn" onclick="alert('已进入水电缴费页面（模拟）')">水电缴费</button>
+                <button class="btn" onclick="alert('已进入宿舍管理页面（模拟）')">宿舍管理</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📞 后勤联系电话</div>
+                • 宿舍维修：0934-8211115-1<br>
+                • 食堂投诉：0934-8211115-2<br>
+                • 水电问题：0934-8211115-3
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 6. 校园地图/导航 -->
+    <div id="mapPage" class="page">
+        <div class="box">
+            <div class="title">🗺️ 校园地图导航</div>
+            <div class="info-text">
+                <div class="sim-status">当前位置：教学楼A栋</div>
+                <div style="margin:10px 0;text-align:left;">
+                    • 目的地：食堂三楼<br>
+                    • 预计步行时间：5分钟<br>
+                    • 推荐路线：教学楼A栋→操场→食堂<br>
+                    • 校内公交：暂无班次
+                </div>
+                <button class="btn" onclick="alert('导航已开始（模拟）')">开始导航</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📍 校园地标</div>
+                • 教学楼、图书馆、食堂、宿舍<br>
+                • 体育场、行政楼、医务室<br>
+                • 校史馆、体育馆、实验楼
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 7. 选课中心 -->
+    <div id="xuankePage" class="page">
+        <div class="box">
+            <div class="title">📝 选课中心</div>
+            <div class="info-text">
+                <div class="sim-status">选课状态：已开放</div>
+                <div style="margin:10px 0;text-align:left;">
+                    • 可选课程：公共选修课/专业选修课<br>
+                    • 已选课程：2门<br>
+                    • 剩余学分：2分<br>
+                    • 选课截止时间：2026-06-30
+                </div>
+                <div class="grid-2">
+                    <button class="btn" onclick="alert('已选课程《计算机基础》（模拟）')">已选课程</button>
+                    <button class="btn" onclick="alert('选课成功！《心理学》（模拟）')">我要选课</button>
+                </div>
+            </div>
+            <div class="info-text">
+                <div class="info-title">⚠️ 选课须知</div>
+                • 每人每学期最多选2门公选课<br>
+                • 退课截止时间为选课结束后一周<br>
+                • 课程人数满员后无法选择
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 8. 考试系统 -->
+    <div id="examPage" class="page">
+        <div class="box">
+            <div class="title">📋 考试系统</div>
+            <div class="grid-2">
+                <button class="btn" onclick="alert('已查看期末安排（模拟）')">期末安排</button>
+                <button class="btn" onclick="alert('已查看考场分布（模拟）')">考场分布</button>
+                <button class="btn" onclick="alert('已进入成绩查询页面（模拟）')">成绩查询</button>
+                <button class="btn" onclick="alert('已查看补考安排（模拟）')">补考安排</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📌 考试通知</div>
+                • 期末考试时间：2026-07-01至07-10<br>
+                • 考场纪律：禁止携带手机、作弊<br>
+                • 迟到15分钟禁止入场
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 9. 就业服务 -->
+    <div id="jobPage" class="page">
+        <div class="box">
+            <div class="title">💼 就业服务中心</div>
+            <div class="grid-2">
+                <button class="btn" onclick="alert('已查看近期招聘会（模拟）')">招聘会信息</button>
+                <button class="btn" onclick="alert('已查看企业招聘岗位（模拟）')">企业招聘</button>
+                <button class="btn" onclick="alert('已提交简历（模拟）')">简历投递</button>
+                <button class="btn" onclick="alert('已进入就业指导页面（模拟）')">就业指导</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📌 近期招聘会</div>
+                • 时间：2026-06-15 14:00<br>
+                • 地点：学校体育馆<br>
+                • 企业：互联网、教育、制造等行业
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 10. 心理健康服务 -->
+    <div id="xinliPage" class="page">
+        <div class="box">
+            <div class="title">🧠 心理健康服务中心</div>
+            <div class="grid-2">
+                <button class="btn" onclick="alert('预约成功！2026-06-05 10:00（模拟）')">预约咨询</button>
+                <button class="btn" onclick="alert('已查看心理测评（模拟）')">心理测评</button>
+                <button class="btn" onclick="alert('已查看心理科普文章（模拟）')">心理科普</button>
+                <button class="btn" onclick="alert('已进入心理危机干预页面（模拟）')">危机干预</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📞 心理热线</div>
+                • 咨询电话：0934-8211115-4<br>
+                • 工作时间：周一至周五 8:00-17:30<br>
+                • 24小时热线：12320
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 11. 校园邮箱 -->
+    <div id="mailPage" class="page">
+        <div class="box">
+            <div class="title">📧 校园邮箱</div>
+            <div class="info-text">
+                <div class="sim-status">未读邮件：3封</div>
+                <div style="margin:10px 0;text-align:left;">
+                    • 收件箱：12封<br>
+                    • 已发送：8封<br>
+                    • 垃圾邮件：2封<br>
+                    • 邮箱容量：2GB/5GB
+                </div>
+                <div class="grid-2">
+                    <button class="btn" onclick="alert('已进入收件箱（模拟）')">收件箱</button>
+                    <button class="btn" onclick="alert('已进入写信页面（模拟）')">写邮件</button>
+                </div>
+            </div>
+            <div class="info-text">
+                <div class="info-title">⚠️ 邮箱使用说明</div>
+                • 邮箱地址：学号@school.edu.cn<br>
+                • 初始密码：身份证后6位<br>
+                • 请勿用于非工作用途
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 12. 网络教学平台 -->
+    <div id="teachPage" class="page">
+        <div class="box">
+            <div class="title">💻 网络教学平台</div>
+            <div class="grid-2">
+                <button class="btn" onclick="alert('已查看我的课程（模拟）')">我的课程</button>
+                <button class="btn" onclick="alert('已进入课程资源页面（模拟）')">课程资源</button>
+                <button class="btn" onclick="alert('已提交作业（模拟）')">作业提交</button>
+                <button class="btn" onclick="alert('已查看在线考试（模拟）')">在线考试</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📌 教学通知</div>
+                • 《计算机基础》线上课程已更新<br>
+                • 作业提交截止时间：2026-06-10<br>
+                • 请按时完成线上学习任务
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 13. 社团活动中心 -->
+    <div id="shetuanPage" class="page">
+        <div class="box">
+            <div class="title">🎭 社团活动中心</div>
+            <div class="grid-2">
+                <button class="btn" onclick="alert('已查看社团列表（模拟）')">社团列表</button>
+                <button class="btn" onclick="alert('已报名计算机社团（模拟）')">社团招新</button>
+                <button class="btn" onclick="alert('已查看近期活动（模拟）')">活动报名</button>
+                <button class="btn" onclick="alert('已查看社团公告（模拟）')">社团公告</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📌 热门社团</div>
+                • 计算机社团、街舞社、文学社<br>
+                • 志愿者协会、动漫社、篮球社<br>
+                • 招新时间：2026-09-01至09-15
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 14. 校历/作息时间 -->
+    <div id="xiaoliPage" class="page">
+        <div class="box">
+            <div class="title">📅 校历与作息时间</div>
+            <div class="info-text">
+                <div class="sim-status">当前学期：2025-2026学年第二学期</div>
+                <div style="margin:10px 0;text-align:left;">
+                    • 开学时间：2026-02-20<br>
+                    • 期末时间：2026-07-10<br>
+                    • 暑假时间：2026-07-11至08-31<br>
+                    • 上课时间：8:00-12:00，14:00-18:00
+                </div>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📌 节假日安排</div>
+                • 端午节：2026-06-19至06-21放假<br>
+                • 暑假：2026-07-11开始<br>
+                • 开学报到：2026-09-01
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 15. 失物招领 -->
+    <div id="shiwuPage" class="page">
+        <div class="box">
+            <div class="title">🔍 失物招领</div>
+            <div class="grid-2">
+                <button class="btn" onclick="alert('已查看失物招领列表（模拟）')">失物招领</button>
+                <button class="btn" onclick="alert('已发布寻物启事（模拟）')">发布寻物</button>
+                <button class="btn" onclick="alert('已发布招领启事（模拟）')">发布招领</button>
+                <button class="btn" onclick="alert('已查看失物招领指南（模拟）')">招领指南</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📌 近期失物</div>
+                • 捡到：黑色书包（地点：教学楼A栋）<br>
+                • 捡到：校园卡（姓名：XXX）<br>
+                • 捡到：充电宝（地点：食堂三楼）
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 16. 校园新闻/通知 -->
+    <div id="newsPage" class="page">
+        <div class="box">
+            <div class="title">📰 校园新闻与通知</div>
+            <div class="info-text">
+                <div class="sim-status">最新通知：2026-06-01</div>
+                <div style="margin:10px 0;text-align:left;">
+                    • 《关于期末考试安排的通知》<br>
+                    • 《关于校园安全检查的通知》<br>
+                    • 《关于社团招新的通知》<br>
+                    • 《关于暑假放假安排的通知》
+                </div>
+                <button class="btn" onclick="alert('已查看全部通知（模拟）')">查看更多</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📌 校园新闻</div>
+                • 我校计算机社团获省级比赛一等奖<br>
+                • 校园文化节活动圆满结束<br>
+                • 图书馆新增1000册图书
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 17. 投诉建议箱 -->
+    <div id="tousuPage" class="page">
+        <div class="box">
+            <div class="title">📮 投诉建议箱</div>
+            <div class="info-text">
+                <div class="sim-status">已提交建议：0条</div>
+                <textarea class="sim-input" style="height:80px;" placeholder="请输入您的投诉或建议..."></textarea>
+                <button class="btn" onclick="alert('投诉建议已提交！（模拟）')">提交</button>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📞 联系电话</div>
+                • 投诉电话：0934-8211115-5<br>
+                • 邮箱：feedback@school.edu.cn<br>
+                • 地址：行政楼201室
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 18. 个人中心 -->
+    <div id="userPage" class="page">
+        <div class="box">
+            <div class="title">👤 个人中心</div>
+            <div class="info-text">
+                <div class="sim-status">当前用户：学生XXX（模拟）</div>
+                <div style="margin:10px 0;text-align:left;">
+                    • 学号：20250101001<br>
+                    • 学院：计算机学院<br>
+                    • 专业：计算机应用技术<br>
+                    • 年级：2025级
+                </div>
+                <div class="grid-2">
+                    <button class="btn" onclick="alert('已进入修改资料页面（模拟）')">修改资料</button>
+                    <button class="btn" onclick="alert('已进入修改密码页面（模拟）')">修改密码</button>
+                    <button class="btn" onclick="alert('已查看我的消息（模拟）')">我的消息</button>
+                    <button class="btn" onclick="alert('已退出登录（模拟）')">退出登录</button>
+                </div>
+            </div>
+            <div class="info-text">
+                <div class="info-title">📌 账户信息</div>
+                • 注册时间：2025-09-01<br>
+                • 上次登录时间：2026-06-01<br>
+                • 账户状态：正常
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <!-- 原有页面：校园情况/师生服务/公告/朋友圈 -->
+    <div id="infoPage" class="page">
+        <div class="box">
+            <div class="title">🏫 甘肃省庆阳林业学校</div>
+            <div class="info-title">📌 基本信息</div>
+            <div class="info-text">
+                创办时间：1984年<br>
+                学校性质：公办全日制普通中专（省教育厅直属）<br>
+                等级：国家级重点中专、省级优质中职校<br>
+                地址：庆阳市西峰区北大街118号<br>
+                校训：文明、勤奋、求实、创新
+            </div>
+            <div class="info-title">🏛️ 校园设施</div>
+            <div class="info-text">
+                占地60亩，建筑面积4万㎡；<br>
+                4个国家级实训基地、29间专业实训室；<br>
+                配套操场、食堂、礼堂、全覆盖校园网。
+            </div>
+            <div class="info-title">👨‍🏫 师资力量</div>
+            <div class="info-text">
+                教职工128人；<br>
+                高级教师45人、中级47人、双师型36人；<br>
+                多名省级园丁奖、模范教师。
+            </div>
+            <div class="info-title">📚 开设专业</div>
+            <div class="info-text">
+                园林技术、计算机应用、新能源汽车、<br>
+                工程测量、汽修、幼儿保育、会计事务等。
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <div id="teacherPage" class="page">
+        <div class="box">
+            <div class="title">👥 师生服务中心</div>
+            <div class="info-title">🏫 学校领导</div>
+            <div class="info-text">
+                党委书记：张元华<br>
+                校长：杨有占<br>
+                副校长：白刘怀、王荣乐、张慧珍
+            </div>
+            <div class="info-title">👩‍🏫 优秀教师</div>
+            <div class="info-text">
+                张慧珍（计算机）、徐富平（文旅）<br>
+                燕霄（体育）、李莉（语文）
+            </div>
+            <div class="info-title">☎️ 联系电话</div>
+            <div class="info-text">
+                招生办：0934-8614570<br>
+                总机：0934-8211115<br>
+                地址：西峰区北大街118号
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <div id="noticePage" class="page">
+        <div class="agree-mask" id="ruleMask">
+            <div class="agree-box">
+                <h3>📋 免责声明</h3>
+                <div class="agree-txt">
+                1.本站为个人学习制作，<strong>非学校官方平台</strong>；<br>
+                2.所有资料均来自网络公开信息，仅供参考；<br>
+                3.禁止造谣、商用、冒充官方使用；<br>
+                4.仅供校内同学交流娱乐。
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-yes" onclick="closeRule()">已知晓</button>
+                    <button class="btn btn-no" onclick="refuseRule()">退出</button>
+                </div>
+            </div>
+        </div>
+        <div class="box">
+            <div class="title">📢 校园公告</div>
+            <div class="notice-text">
+                校园网络已全面开放，日常学习、上网正常使用。
+                本页面所有内容仅作展示，一切以学校官方通知为准。
+            </div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+    <div id="friendPage" class="page">
+        <div class="box">
+            <div class="title">🌿 校园朋友圈</div>
+            <div class="publish-box">
+                <textarea id="friendText" placeholder="分享校园日常、心情、趣事..."></textarea>
+                <input type="file" id="imgUpload" accept="image/*">
+                <button class="btn" style="margin-top:10px;" onclick="publishFriend()">发布动态</button>
+            </div>
+            <div id="friendList"></div>
+            <button class="btn" onclick="showPage('menuPage')">返回上一级</button>
+        </div>
+    </div>
+
+<script>
+// ========== 绿色粒子 + 连线特效（完整恢复、高性能不卡顿） ==========
+const canvasH = document.getElementById("particlesHome");
+const ctxH = canvasH.getContext("2d");
+let wH, hH, partH = [];
+const maxPart = 130;
+const lineRange = 120;
+
+// 画布自适应
+function resizeH(){
+    wH = canvasH.width = innerWidth;
+    hH = canvasH.height = innerHeight;
+}
+resizeH();
+
+// 粒子类
+class Particle{
+    constructor(){
+        this.x = Math.random() * wH;
+        this.y = Math.random() * hH;
+        this.r = Math.random() * 1.8 + 0.4;
+        this.sx = Math.random() * 0.35 - 0.17;
+        this.sy = Math.random() * 0.35 - 0.17;
+    }
+    update(){
+        this.x += this.sx;
+        this.y += this.sy;
+        if(this.x < 0 || this.x > wH) this.sx *= -1;
+        if(this.y < 0 || this.y > hH) this.sy *= -1;
+    }
+    draw(){
+        ctxH.beginPath();
+        ctxH.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctxH.fillStyle = "#71b342";
+        ctxH.fill();
+    }
+}
+
+// 初始化粒子
+for(let i = 0; i < maxPart; i++){
+    partH.push(new Particle());
+}
+
+// 绘制粒子连线
+function drawLine(p1,p2){
+    let dis = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+    if(dis < lineRange){
+        let opacity = 1 - dis / lineRange;
+        ctxH.beginPath();
+        ctxH.moveTo(p1.x, p1.y);
+        ctxH.lineTo(p2.x, p2.y);
+        ctxH.strokeStyle = `rgba(113, 179, 66, ${opacity * 0.3})`;
+        ctxH.lineWidth = 0.5;
+        ctxH.stroke();
+    }
+}
+
+// 动画循环
+function aniHome(){
+    ctxH.clearRect(0, 0, wH, hH);
+    for(let i = 0; i < partH.length; i++){
+        partH[i].update();
+        partH[i].draw();
+        for(let j = i + 1; j < partH.length; j++){
+            drawLine(partH[i], partH[j]);
+        }
+    }
+    requestAnimationFrame(aniHome);
+}
+aniHome();
+
+// 页面切换
+function showPage(id){
+    const arr = ["homePage","menuPage","netPage","loginPage","loginSuccessPage","wifiPage","feePage","repairPage","jiaowuPage","libPage","cardPage","houqinPage","mapPage","xuankePage","examPage","jobPage","xinliPage","mailPage","teachPage","shetuanPage","xiaoliPage","shiwuPage","newsPage","tousuPage","userPage","infoPage","noticePage","teacherPage","friendPage"];
+    arr.forEach(item=>{
+        let dom = document.getElementById(item);
+        dom.style.opacity = 0;
+        dom.style.pointerEvents = "none";
+    });
+    let now = document.getElementById(id);
+    now.style.opacity = 1;
+    now.style.pointerEvents = "auto";
+}
+
+// 登录验证
+const rightUser = "123";
+const rightPwd = "1234067";
+function checkAuth(){
+    let u = document.getElementById("userInp").value.trim();
+    let p = document.getElementById("pwdInp").value.trim();
+    if(u === rightUser && p === rightPwd){
+        let now = new Date();
+        document.getElementById("nowTime").innerText = now.toLocaleString();
+        showPage("loginSuccessPage");
+    }else{
+        alert("❌ 账号或密码错误，请重新输入！");
+    }
+}
+
+// 免责弹窗
+function closeRule(){
+    document.getElementById("ruleMask").style.display = "none";
+}
+function refuseRule(){
+    showPage("homePage");
+    document.getElementById("ruleMask").style.display = "none";
+}
+
+// 窗口大小监听
+window.onresize = ()=>{
+    resizeH();
+}
+
+// 朋友圈本地存储
+let friendData = JSON.parse(localStorage.getItem('friendData')) || [];
+let nowImg = "";
+document.getElementById("imgUpload").addEventListener("change",function(e){
+    let file = e.target.files[0];
+    if(!file)return;
+    let reader = new FileReader();
+    reader.onload = function(ev){
+        nowImg = ev.target.result;
+    }
+    reader.readAsDataURL(file);
+});
+function publishFriend(){
+    let text = document.getElementById("friendText").value.trim();
+    if(!text && !nowImg){
+        alert("请输入内容或选择图片！");
+        return;
+    }
+    friendData.unshift({text:text,img:nowImg,like:0,comment:[]});
+    localStorage.setItem('friendData', JSON.stringify(friendData));
+    document.getElementById("friendText").value = "";
+    document.getElementById("imgUpload").value = "";
+    nowImg = "";
+    renderFriend();
+}
+function renderFriend(){
+    let html = "";
+    friendData.forEach((item,index)=>{
+        html += `<div class="friend-card"><div>${item.text}</div>${item.img ? `<img src="${item.img}">` : ""}<div style="margin-top:8px;"><span class="card-btn" onclick="addLike(${index})">❤️ 点赞(${item.like})</span><span class="card-btn" onclick="addComment(${index})">💬 评论</span></div>${item.comment.map(c=>`<div class="comment-item">${c}</div>`).join("")}</div>`;
+    });
+    document.getElementById("friendList").innerHTML = html;
+}
+function addLike(idx){
+    friendData[idx].like++;
+    localStorage.setItem('friendData', JSON.stringify(friendData));
+    renderFriend();
+}
+function addComment(idx){
+    let c = prompt("写下评论：");
+    if(c&&c.trim()){
+        friendData[idx].comment.push(c.trim());
+        localStorage.setItem('friendData', JSON.stringify(friendData));
+        renderFriend();
+    }
+}
+renderFriend();
+</script>
+</body>
+</html>
